@@ -1,0 +1,41 @@
+# Gitleaks configuration for LeadFlow.
+#
+# The default detector set runs, but we scope it so the CI's own
+# placeholder credentials and the unit-test dummies never produce
+# false-positive "leak" failures:
+#   * the all-zero ENCRYPTION_KEY used in CI / .env.example
+#   * the ci-dummy-* / test-meta-app-secret values
+#   * files under node_modules / build output / test fixtures
+#
+# Real secrets must still fail the scan.
+
+title = "LeadFlow secret scan"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "CI placeholder and unit-test dummy credentials"
+paths = [
+  '''node_modules''',
+  '''(^|/)dist/''',
+  '''(^|/)\.next/''',
+  '''(^|/)coverage/''',
+  '''(^|/)public/''',
+]
+regexes = [
+  # 64-hex all-zero placeholder used throughout CI + .env.example
+  '''0000000000000000000000000000000000000000000000000000000000000000''',
+  # dummy anon key / meta secret used only in CI and tests
+  '''ci-dummy-anon-key''',
+  '''ci-dummy-meta-secret''',
+  '''test-meta-app-secret''',
+  # META_APP_SECRET list example in .env.example (comma-separated secrets)
+  '''secret-of-app-(one|two)''',
+]
+
+[allowlist.file]
+paths = [
+  '''(^|/)\.gitleaks\.toml$''',
+  '''(^|/)\.env\.example$''',
+]

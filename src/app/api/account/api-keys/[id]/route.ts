@@ -21,6 +21,7 @@ import {
   RATE_LIMITS,
 } from '@/lib/rate-limit';
 import { getT } from '@/lib/i18n/translate';
+import { recordAuditEvent } from '@/lib/audit/record';
 
 const t = getT('Api');
 
@@ -66,6 +67,12 @@ export async function DELETE(
         { status: 404 }
       );
     }
+
+    await recordAuditEvent(ctx, {
+      action: 'api_key.revoked',
+      targetType: 'api_key',
+      targetId: id,
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

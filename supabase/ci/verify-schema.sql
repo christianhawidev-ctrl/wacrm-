@@ -247,6 +247,35 @@ BEGIN
     RAISE EXCEPTION 'normalize_storage_media_urls triggers are missing — migration 069 did not apply';
   END IF;
 
+  -- LeadFlow V1 tables (071–076). Asserted because every DDL
+  -- statement in the migrations is IF NOT EXISTS-guarded — a typo
+  -- would otherwise no-op silently.
+  IF to_regclass('public.tasks') IS NULL THEN
+    RAISE EXCEPTION 'public.tasks is missing — migration 071 did not apply';
+  END IF;
+  IF to_regclass('public.audit_events') IS NULL THEN
+    RAISE EXCEPTION 'public.audit_events is missing — migration 072 did not apply';
+  END IF;
+  IF to_regclass('public.integration_connections') IS NULL THEN
+    RAISE EXCEPTION 'public.integration_connections is missing — migration 073 did not apply';
+  END IF;
+  IF to_regclass('public.integration_webhook_events') IS NULL THEN
+    RAISE EXCEPTION 'public.integration_webhook_events is missing — migration 073 did not apply';
+  END IF;
+  IF to_regclass('public.device_registrations') IS NULL THEN
+    RAISE EXCEPTION 'public.device_registrations is missing — migration 074 did not apply';
+  END IF;
+  IF to_regclass('public.privacy_requests') IS NULL THEN
+    RAISE EXCEPTION 'public.privacy_requests is missing — migration 075 did not apply';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'accounts'
+      AND column_name = 'country'
+  ) THEN
+    RAISE EXCEPTION 'accounts.country is missing — migration 076 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

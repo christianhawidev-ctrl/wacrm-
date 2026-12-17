@@ -1,8 +1,8 @@
 {
-  "name": "wacrm",
-  "version": "0.8.0",
+  "name": "leadflow",
+  "version": "1.0.0",
   "private": true,
-  "description": "Self-hostable CRM template for WhatsApp built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "LeadFlow \u2014 One Platform. Your Entire Business. Modular, security-focused business operations platform (CRM, employees, integrations) built on Next.js and Supabase. Self-hosted and managed enterprise editions.",
   "license": "MIT",
   "author": "Arnas Donauskas",
   "homepage": "https://github.com/ArnasDon/wacrm",
@@ -14,7 +14,9 @@
     "url": "https://github.com/ArnasDon/wacrm/issues"
   },
   "keywords": [
+    "leadflow",
     "crm",
+    "business-operations",
     "whatsapp",
     "whatsapp-business-api",
     "nextjs",
@@ -22,7 +24,7 @@
     "automation",
     "broadcast",
     "self-hosted",
-    "template"
+    "enterprise"
   ],
   "engines": {
     "node": ">=22.12.0"

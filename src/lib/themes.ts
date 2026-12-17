@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "leadflow",
   "violet",
   "emerald",
   "cobalt",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "leadflow";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -67,6 +68,12 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
+  {
+    id: "leadflow",
+    name: "LeadFlow Navy",
+    tagline: "The brand — deep navy with an emerald accent.",
+    swatch: "oklch(0.52 0.075 256)",
+  },
   {
     id: "violet",
     name: "Violet",

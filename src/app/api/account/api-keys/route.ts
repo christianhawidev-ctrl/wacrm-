@@ -25,6 +25,7 @@ import {
   toErrorResponse,
 } from '@/lib/auth/account';
 import { generateApiKey } from '@/lib/api-keys/keys';
+import { recordAuditEvent } from '@/lib/audit/record';
 import { normalizeScopes } from '@/lib/api-keys/scopes';
 import {
   checkRateLimit,
@@ -147,6 +148,13 @@ export async function POST(request: Request) {
         { status: 500 }
       );
     }
+
+    await recordAuditEvent(ctx, {
+      action: 'api_key.created',
+      targetType: 'api_key',
+      targetId: data.id,
+      metadata: { name: rawName, scopes: scopes.join(',') },
+    });
 
     return NextResponse.json(
       {

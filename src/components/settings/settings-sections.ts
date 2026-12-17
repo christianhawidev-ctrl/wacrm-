@@ -1,6 +1,10 @@
 import {
+  Building2,
   Coins,
   FileText,
+  Fingerprint,
+  HardDrive,
+  History,
   Inbox,
   KeyRound,
   LayoutGrid,
@@ -26,6 +30,7 @@ export const SETTINGS_SECTIONS = [
   'overview',
   'profile',
   'security',
+  'audit',
   'appearance',
   'whatsapp',
   'templates',
@@ -33,8 +38,12 @@ export const SETTINGS_SECTIONS = [
   'inbox',
   'fields',
   'deals',
+  'business',
   'members',
   'api',
+  'integrations',
+  'devices',
+  'privacy',
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
@@ -62,6 +71,11 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   deals: { id: 'deals', label: 'Deals & currency', icon: Coins, group: 'workspace' },
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
+  business: { id: 'business', label: 'Business profile', icon: Building2, group: 'workspace' },
+  integrations: { id: 'integrations', label: 'Integration Hub', icon: PlugZap, group: 'workspace' },
+  devices: { id: 'devices', label: 'Devices', icon: HardDrive, group: 'workspace' },
+  privacy: { id: 'privacy', label: 'Privacy & trust', icon: Fingerprint, group: 'workspace' },
+  audit: { id: 'audit', label: 'Audit trail', icon: History, group: 'account' },
 };
 
 export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[] = [
