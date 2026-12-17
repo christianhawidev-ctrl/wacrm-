@@ -8,11 +8,17 @@
 // Safety rails — all must hold before a byte leaves the host:
 //   1. SSRF guard on the stored URL (re-run at call time, not
 //      just at save time — the guard may have tightened since).
-//   2. `redirect: 'manual'` — redirects are followed manually,
-//      each hop re-validated by the guard (max 3), so a public
-//      URL cannot bounce us onto 169.254.169.254.
-//   3. 8-second timeout via AbortSignal.
-//   4. Only the status code and a short error string are stored —
+//   2. The request is dispatched through a pinned undici dispatcher
+//      (src/lib/integrations/connector.ts): the hostname is resolved,
+//      every address is vetted, and the TLS socket is opened directly
+//      to a *validated* IP with the original hostname as SNI — so a
+//      DNS-rebinding response cannot redirect the connection onto
+//      169.254.169.254 / a private range (no TOCTOU window).
+//   3. `redirect: 'manual'` — redirects are followed manually, each
+//      hop re-validated, so a public URL cannot bounce us onto a
+//      private address (max 3 hops).
+//   4. 8-second timeout via AbortSignal.
+//   5. Only the status code and a short error string are stored —
 //      never response bodies (they are untrusted external data).
 // ============================================================
 
@@ -26,6 +32,7 @@ import {
   resolveAndValidateHost,
   UrlGuardError,
 } from '@/lib/integrations/url-guard';
+import { createPinnedDispatcher } from '@/lib/integrations/connector';
 import {
   checkRateLimit,
   rateLimitResponse,
@@ -36,6 +43,9 @@ const TEST_TIMEOUT_MS = 8_000;
 const MAX_REDIRECTS = 3;
 const SAFE_COLUMNS =
   'id, name, base_url, last_test_at, last_test_ok, last_error';
+
+// Shared, SSRF-pinned dispatcher (see src/lib/integrations/connector.ts).
+const dispatcher = createPinnedDispatcher();
 
 export async function POST(
   _request: Request,
@@ -76,17 +86,22 @@ export async function POST(
       let current = assertSafeOutboundUrl(connection.base_url);
       let hops = 0;
       for (;;) {
-        // DNS-rebinding defence: re-validate the *resolved* addresses
-        // of this hop at connection time, not just the hostname. A
-        // public hostname that resolves to a private IP is refused.
+        // DNS-rebinding defence (hostname + resolved-address check):
+        // refuse the hop if the hostname resolves to a private address.
         await resolveAndValidateHost(current.hostname);
 
-        const res = await fetch(current.toString(), {
-          method: 'HEAD',
-          redirect: 'manual',
+        // The pinned dispatcher resolves + vets the address and opens
+        // the socket to a validated IP with the original hostname as
+        // SNI — closing the TOCTOU window between validation and
+        // connect. See src/lib/integrations/connector.ts.
+        const fetchOpts = {
+          method: 'HEAD' as const,
+          redirect: 'manual' as const,
           signal: AbortSignal.timeout(TEST_TIMEOUT_MS),
           headers: { 'user-agent': 'LeadFlow-Connectivity-Test/1.0' },
-        });
+          dispatcher,
+        } as unknown as RequestInit;
+        const res = await fetch(current.toString(), fetchOpts);
         if (res.status >= 300 && res.status < 400) {
           const location = res.headers.get('location');
           if (!location) {
