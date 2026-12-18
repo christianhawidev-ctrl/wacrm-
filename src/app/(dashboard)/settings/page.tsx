@@ -19,6 +19,11 @@ import { DealsSettings } from '@/components/settings/deals-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
+import { BusinessPanel } from '@/components/settings/business-panel';
+import { IntegrationsPanel } from '@/components/settings/integrations-panel';
+import { DevicesPanel } from '@/components/settings/devices-panel';
+import { PrivacyPanel } from '@/components/settings/privacy-panel';
+import { AuditPanel } from '@/components/settings/audit-panel';
 import {
   resolveSection,
   type SettingsSection,
@@ -83,6 +88,11 @@ function SettingsPageInner() {
     deals: <DealsSettings />,
     members: <MembersTab />,
     api: <ApiKeysSettings />,
+    business: <BusinessPanel />,
+    integrations: <IntegrationsPanel />,
+    devices: <DevicesPanel />,
+    privacy: <PrivacyPanel />,
+    audit: <AuditPanel />,
   };
 
   return (

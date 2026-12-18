@@ -25,6 +25,7 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit";
 import { getT } from "@/lib/i18n/translate";
+import { recordAuditEvent } from "@/lib/audit/record";
 
 const t = getT("Api");
 
@@ -90,6 +91,13 @@ export async function PATCH(
     });
 
     if (error) return rpcErrorToResponse(error);
+
+    await recordAuditEvent(ctx, {
+      action: "member.role_changed",
+      targetType: "member",
+      targetId: userId,
+      metadata: { role: role as string },
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -1,4 +1,31 @@
-# wacrm — open-source WhatsApp CRM
+# LeadFlow — One Platform. Your Entire Business.
+
+> **LeadFlow** is a premium, modular, security-focused Business
+> Operations Platform: customers, employees, business processes,
+> communication and approved external systems in one application.
+> Ships as **Self-Hosted Enterprise** (one-time purchase, your own
+> servers) or **Managed Enterprise** (managed subscription).
+> Targeting Kenya, Africa and international markets.
+
+LeadFlow V1 is built on the MIT-licensed [wacrm](https://github.com/ArnasDon/wacrm)
+WhatsApp CRM template (upstream © Arnas Donauskas, see [LICENSE](./LICENSE)).
+The original wacrm README is preserved below — all of its features
+(shared inbox, contacts, pipelines, broadcasts, automations, AI
+assistant, public API, MCP server) remain part of LeadFlow.
+
+**Start here:** [`docs/leadflow/`](./docs/leadflow/) —
+[Architecture](./docs/leadflow/architecture.md) ·
+[Installation](./docs/leadflow/installation.md) ·
+[Security](./docs/leadflow/security.md) ·
+[Commercial readiness](./docs/leadflow/commercial-readiness.md)
+
+**Windows quick start:** double-click [`leadflow.bat`](./leadflow.bat)
+(checks prerequisites, installs dependencies, creates `.env.local`,
+starts the dev server).
+
+---
+
+# Upstream: wacrm — open-source WhatsApp CRM
 
 > Free, MIT-licensed, self-hosted CRM for WhatsApp® — shared inbox,
 > contacts, sales pipelines, broadcasts, and no-code automations on the

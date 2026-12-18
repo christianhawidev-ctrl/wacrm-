@@ -24,6 +24,10 @@ jobs:
     # test suite asserts behaviour around these values, so any non-
     # empty placeholder works as long as it stays consistent with
     # vitest.config.ts.
+    #
+    # The build has NO build-time network dependency: the Inter web
+    # font was replaced with a system font stack (see globals.css), so
+    # `next build` succeeds in restricted-egress / air-gapped runners.
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://ci.example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy-anon-key
@@ -31,6 +35,9 @@ jobs:
       META_APP_SECRET: 'ci-dummy-meta-secret'
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Needed so gitleaks can diff against the base ref.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -55,3 +62,14 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Dependency vulnerability scan
+        # Fails the build on moderate+ advisories. `npm audit fix` is
+        # run locally whenever the lockfile is updated for a fix.
+        run: npm audit --audit-level=moderate
+
+      - name: Secret scanning (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
